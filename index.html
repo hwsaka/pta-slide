@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PTA改革企画書スライドショー（あおぞら会）</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&family=Noto+Sans+JP:wght@400;700;900&display=swap');
+        body {
+            font-family: 'Inter', 'Noto Sans JP', sans-serif;
+            background-color: #1f2937; /* Dark background for presentation mode */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            overflow: hidden;
+        }
+        .slide-wrapper {
+            width: 90vw;
+            max-width: 1280px;
+            aspect-ratio: 16 / 9; /* 16:9 画角 */
+            position: relative;
+            background: white;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+            border-radius: 20px;
+            overflow: hidden;
+        }
+        .slide {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            padding: 40px;
+            box-sizing: border-box;
+            opacity: 0;
+            transition: opacity 0.5s ease-in-out;
+            display: none; /* 初期は非表示 */
+            flex-direction: column;
+        }
+        .slide.active {
+            opacity: 1;
+            display: flex;
+        }
+
+        /* ----- 共通スタイル ----- */
+        .header-bar {
+            padding: 10px 20px;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .text-900 { color: #1f2937; }
+        .text-800 { color: #374151; }
+        .text-700 { color: #4b5563; }
+        
+        /* 1. 表紙 (Slide 0) */
+        .slide-0 {
+            background: linear-gradient(135deg, #e0f2fe, #dbeafe); 
+            justify-content: center; /* 中央揃えに戻す */
+            align-items: center; 
+            text-align: center;
+            padding: 50px;
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+        }
+        .slide-0 .main-title {
+            font-size: 3.5rem;
+            font-weight: 900;
+            line-height: 1.2;
+            margin-bottom: 20px;
+            color: #0b1a3d;
+        }
+        .slide-0 .subtitle {
+            font-size: 1.8rem;
+            font-weight: 600;
+            color: #374151;
+            margin-bottom: 40px;
+        }
+        .slide-0 .logo-box {
+            background-color: #3b82f6; /* Blue-500 */
+            color: white;
+            padding: 15px 30px;
+            border-radius: 10px;
+            font-size: 2.5rem;
+            font-weight: 800;
+            display: inline-block;
+            box-shadow: 0 8px 20px rgba(59, 130, 246, 0.5);
+            transform: rotate(-2deg);
+            line-height: 1.2;
+        }
+        .slide-0 .logo-box .sub-label {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 5px;
+            color: #bfdbfe;
+        }
+        .slide-0 .footer-info {
+            position: absolute;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 90%;
+            display: flex;
+            justify-content: space-between;
+            font-size: 1rem;
+            color: #6b7280;
+        }
+
+
+        /* 2. 課題 (Slide 1) */
+        .slide-1 .header-bar { background-color: #ef4444; color: white; }
+        .slide-1 .data-card {
+            background-color: #ffffff; border: 1px solid #e5e7eb; border-radius: 15px; padding: 20px; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; height: 100%;
+        }
+        .slide-1 .percentage { font-size: 3.5rem; font-weight: 800; line-height: 1; }
+        .slide-1 .label { font-size: 1.1rem; font-weight: 700; margin-top: 10px; min-height: 48px; display: flex; align-items: center; justify-content: center; }
+        .slide-1 .support-card { background-color: #ecfdf5; border: 2px solid #10b981; color: #065f46; }
+        .slide-1 .concern-card { background-color: #fef2f2; border: 2px solid #f87171; color: #991b1b; }
+        
+        /* 3. 運営の変更点 (Slide 2) */
+        .slide-2-changes .header-bar { background-color: #3b82f6; color: white; } /* Blue-500 */
+        .slide-2-changes .comparison-table { width: 90%; border-collapse: separate; border-spacing: 0; margin: 40px auto 0; }
+        .slide-2-changes .comparison-table th, .slide-2-changes .comparison-table td { padding: 10px 15px; text-align: center; border: 1px solid #e5e7eb; font-size: 1rem; } /* サイズ調整 */
+        .slide-2-changes .comparison-table .feature { background-color: #e0f2fe; color: #1d4ed8; text-align: left; font-weight: 700; width: 30%; }
+        .slide-2-changes .comparison-table .old-system { background-color: #fef2f2; color: #b91c1c; }
+        .slide-2-changes .comparison-table .new-system { background-color: #ecfdf5; color: #059669; font-weight: 600; }
+        
+        /* 4. 3つの安心 (Slide 3) */
+        .slide-3-assurance .header-bar { background-color: #10b981; color: white; } /* Emerald-500 */
+        .slide-3-assurance .assurance-card { 
+            border: 2px solid #10b981; /* Emerald-500 */
+            background-color: #ecfdf5; /* Emerald-50 */
+            border-radius: 15px; padding: 20px; /* パディング調整 */
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08); 
+            text-align: center; height: 100%; 
+            display: flex; flex-direction: column; justify-content: center;
+        }
+        .slide-3-assurance .card-icon { color: #059669; margin-bottom: 10px; } /* マージン調整 */
+        .slide-3-assurance .card-title { font-size: 1.75rem; font-weight: 800; color: #1f2937; margin-bottom: 8px; } /* サイズ調整 */
+        .slide-3-assurance .card-text { font-size: 1rem; color: #4b5563; } /* サイズ調整 */
+
+
+        /* 5. 活動内容 (Slide 4) - 新規 */
+        .slide-4-activity .header-bar { background-color: #059669; color: white; } /* Emerald-600 */
+        .slide-4-activity .activity-card {
+            background-color: #f0fdf4; /* Green-50 */
+            border: 2px solid #34d399; /* Green-300 */
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+            height: 100%;
+        }
+        .slide-4-activity .activity-list li {
+            font-size: 1.1rem;
+            color: #1f2937;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: flex-start;
+        }
+        .slide-4-activity .list-icon {
+            color: #059669; /* Emerald-600 */
+            margin-right: 10px;
+            flex-shrink: 0;
+        }
+
+
+        /* 6. ロードマップ (Slide 5) - 拡大版 */
+        .slide-5-map .header-bar { background-color: #10b981; color: white; }
+        .slide-5-map .roadmap-container { width: 90%; margin: 0 auto; padding-top: 20px; } /* 幅を拡大 */
+        .slide-5-map .roadmap-item {
+            background-color: #e0f2fe; /* Light Blue BG */
+            border-left: 5px solid #3b82f6; /* Blue border */
+            border-radius: 8px;
+            padding: 10px; /* さらに縮小 */
+            margin-bottom: 12px; /* さらに縮小 */
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+            display: flex;
+            align-items: center;
+        }
+        .slide-5-map .phase-title {
+            font-size: 1.1rem; /* さらに縮小 */
+            font-weight: 800;
+            color: #1d4ed8;
+            padding: 6px 10px; /* さらに縮小 */
+            background-color: #bfdbfe;
+            border-radius: 6px;
+            margin-bottom: 10px; /* さらに縮小 */
+            display: inline-block;
+        }
+        .slide-5-map .date-box {
+            font-size: 0.9rem; /* さらに縮小 */
+            font-weight: 700;
+            color: #ef4444; /* Red */
+            background-color: #fef2f2;
+            padding: 4px 8px; /* さらに縮小 */
+            border-radius: 4px;
+            margin-right: 12px; /* さらに縮小 */
+            flex-shrink: 0;
+            line-height: 1.2;
+            text-align: center;
+            width: 65px; /* 幅を縮小 */
+        }
+        .slide-5-map .content-text {
+            font-size: 0.8rem; /* さらに縮小 */
+            color: #1f2937;
+        }
+        .slide-5-map .content-text strong {
+            font-weight: 800;
+            color: #0b1a3d;
+            font-size: 0.9rem; /* さらに縮小 */
+        }
+
+
+        /* 7. 課題と対応策 (Slide 6) */
+        .slide-6-qna .header-bar { background-color: #6366f1; color: white; } /* Indigo-500 */
+        .slide-6-qna .qna-card {
+            background-color: #ffffff; 
+            border: 2px solid #e0e7ff; /* Indigo-100 */
+            border-radius: 12px; /* 角丸調整 */
+            padding: 15px; /* パディング調整 */
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05); /* 影調整 */
+            height: 100%;
+        }
+        .slide-6-qna .question { 
+            font-size: 1rem; /* サイズ調整 */
+            font-weight: 700; 
+            color: #ef4444; /* Red-500 */
+            display: flex;
+            align-items: center;
+            margin-bottom: 6px; /* マージン調整 */
+        }
+        .slide-6-qna .answer { 
+            font-size: 0.85rem; /* サイズ調整 */
+            color: #374151; /* Gray-700 */
+            border-left: 3px solid #6366f1; /* Indigo-500 */
+            padding-left: 8px; /* パディング調整 */
+            line-height: 1.4; /* 行間調整 */
+        }
+        .slide-6-qna .icon-box {
+            background-color: #3b82f6;
+            color: white;
+            padding: 6px; /* パディング調整 */
+            border-radius: 50%;
+            margin-right: 8px; /* マージン調整 */
+            flex-shrink: 0;
+            font-size: 0.8rem;
+        }
+
+
+        /* 8. 結論 (Slide 7) */
+        .slide-7 .header-bar { background-color: #10b981; color: white; }
+        .slide-7 .main-message { font-size: 2.5rem; font-weight: 800; line-height: 1.4; margin-bottom: 40px; }
+        .slide-7 .slogan-box { background-color: #e0f2fe; color: #1d4ed8; padding: 20px 40px; border-radius: 15px; font-size: 2.2rem; font-weight: 800; transform: rotate(-1deg); box-shadow: 0 5px 15px rgba(59, 130, 246, 0.3); }
+        .slide-7 .point-icon { background-color: #3b82f6; color: white; border-radius: 50%; padding: 15px; margin-bottom: 10px; box-shadow: 0 4px 8px rgba(59, 130, 246, 0.4); }
+        .slide-7 .point-text { font-size: 1.1rem; font-weight: 700; color: #4b5563; }
+
+        /* ナビゲーションボタン */
+        .nav-button {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            background-color: rgba(0, 0, 0, 0.6);
+            color: white;
+            border: none;
+            padding: 15px;
+            cursor: pointer;
+            z-index: 100;
+            font-size: 1.5rem;
+            border-radius: 50%;
+            transition: background-color 0.2s;
+        }
+        .nav-button:hover {
+            background-color: rgba(0, 0, 0, 0.8);
+        }
+        #prevButton { left: 20px; }
+        #nextButton { right: 20px; }
+    </style>
+</head>
+<body>
+    <div class="slide-wrapper" id="slideWrapper">
+
+        <!-- ナビゲーションボタン -->
+        <button id="prevButton" class="nav-button" onclick="changeSlide(-1)">&#10094;</button>
+        <button id="nextButton" class="nav-button" onclick="changeSlide(1)">&#10095;</button>
+
+        <!-- ============================================== -->
+        <!-- SLIDE 0: 表紙 -->
+        <!-- ============================================== -->
+        <div class="slide slide-0" id="slide-0">
+            
+            <p class="text-xl font-semibold text-700 mt-0">引津小学校PTA / 2025年9月草案</p>
+
+            <h1 class="main-title text-900">
+                PTAを、純粋な「応援の輪」へ。<br>
+                抜本的な組織改革のご提案
+            </h1>
+            
+            <p class="subtitle">
+                強制なし、年会費なし、<br>
+                負担ゼロを目指す新しいボランティアコミュニティ
+            </p>
+
+            <div class="logo-box">
+                <p class="sub-label">引津小学校ボランティアの会</p>
+                通称「あおぞら会」
+            </div>
+            
+            <div class="footer-info">
+                <span>コンセプトブックに基づき作成</span>
+                <span>Slide 0 / 7</span>
+            </div>
+        </div>
+
+        <!-- ============================================== -->
+        <!-- SLIDE 1: 課題 -->
+        <!-- ============================================== -->
+        <div class="slide slide-1" id="slide-1">
+            <h1 class="text-4xl font-extrabold text-900 mb-6 text-center">
+                引津小学校PTA：改革が必要な理由
+            </h1>
+            <p class="text-xl text-700 text-center mb-8">
+                — 2025年6月 保護者アンケート（回答率 70%）に基づく現状分析 —
+            </p>
+
+            <div class="header-bar">
+                <span>課題1〜3：現状のPTA活動への強い抵抗感と負担</span>
+                <span>Slide 1 / 7</span>
+            </div>
+
+            <div class="grid grid-cols-4 gap-6 flex-grow items-stretch">
+                
+                <!-- カード 1: 役員抵抗感 -->
+                <div class="data-card concern-card">
+                    <div class="icon">
+                        <svg class="w-12 h-12 text-red-500" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clip-rule="evenodd"></path></svg>
+                    </div>
+                    <div class="percentage text-red-600">53.8%</div>
+                    <div class="text-xs text-red-700 font-medium">が「非常に抵抗がある」と回答</div>
+                    <div class="label text-red-800">
+                        役員になることへの<br>心理的な抵抗感
+                    </div>
+                </div>
+
+                <!-- カード 2: 強制的な選出 -->
+                <div class="data-card concern-card">
+                    <div class="icon">
+                        <svg class="w-12 h-12 text-red-500" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 16c0-4.418 3.582-8 8-8s8 3.582 8 8h-2c0-3.313-2.687-6-6-6s-6 2.687-6 6H2z" clip-rule="evenodd"></path></svg>
+                    </div>
+                    <div class="percentage text-red-600">48.1%</div>
+                    <div class="text-xs text-red-700 font-medium">が感じる最大の負担</div>
+                    <div class="label text-red-800">
+                        役員や係の<br>強制的な選出
+                    </div>
+                </div>
+
+                <!-- カード 3: 時間的負担 -->
+                <div class="data-card concern-card">
+                    <div class="icon">
+                        <svg class="w-12 h-12 text-red-500" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l3 3a1 1 0 001.414-1.414L11 10.586V6z" clip-rule="evenodd"></path></svg>
+                    </div>
+                    <div class="percentage text-red-600">41.3%</div>
+                    <div class="text-xs text-red-700 font-medium">が負担として指摘</div>
+                    <div class="label text-red-800">
+                        活動への<br>時間的・精神的負担
+                    </div>
+                </div>
+
+                <!-- カード 4: 改革への期待 -->
+                <div class="data-card support-card">
+                    <div class="icon">
+                        <svg class="w-12 h-12 text-green-600" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path d="M9 2a1 1 0 000 2h2a1 1 0 100-2H9z"></path><path fill-rule="evenodd" d="M4 5a1 1 0 011-1h10a1 1 0 011 1v10a1 1 0 01-1 1H5a1 1 0 01-1-1V5zm9.707 5.707a1 1 0 00-1.414-1.414L9 12.586l-1.293-1.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path></svg>
+                    </div>
+                    <div class="percentage text-green-600">80.7%</div>
+                    <div class="text-xs text-green-700 font-medium">が「そう思う」と回答</div>
+                    <div class="label text-green-800">
+                        ボランティアなら<br>活動に前向きに参加
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="mt-8">
+                <p class="text-base text-700 text-center font-semibold">
+                    結論：保護者のニーズは、強制的な「義務」から、自発的な「応援」へと完全に移行しています。
+                </p>
+            </div>
+        </div>
+
+        <!-- ============================================== -->
+        <!-- SLIDE 2: 新体制の設計（運営の変更点） -->
+        <!-- ============================================== -->
+        <div class="slide slide-2-changes" id="slide-2">
+            <!-- タイトルエリア -->
+            <h1 class="text-4xl font-extrabold text-900 mb-6 text-center">
+                新しい組織設計：運営の仕組みを抜本的に変更
+            </h1>
+            <p class="text-xl text-700 text-center mb-8">
+                — PTAから「あおぞら会」へ。負担ゼロを目指す仕組みの比較 —
+            </p>
+
+            <div class="header-bar">
+                <span>新しい合言葉：「できる人が、できる時に、できることを」</span>
+                <span>Slide 2 / 7</span>
+            </div>
+
+            <!-- 比較テーブル -->
+            <table class="comparison-table">
+                <thead>
+                    <tr>
+                        <th class="feature">主要な特徴</th>
+                        <th class="old-system w-30%">これまでのPTA</th>
+                        <th class="new-system w-40%">これからの「あおぞら会」</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td class="feature">参加のルール</td>
+                        <td class="old-system">入会届が必要</td>
+                        <td class="new-system">入退会は自由、会員登録制</td>
+                    </tr>
+                    <tr>
+                        <td class="feature">会費の有無</td>
+                        <td class="old-system">年会費 3,300円が必要</td>
+                        <td class="new-system">会費はなし（寄付や助成金で運営）</td>
+                    </tr>
+                    <tr>
+                        <td class="feature">役員・係の選出</td>
+                        <td class="old-system">理事・部長など強制的な選出あり</td>
+                        <td class="new-system">役員は代表と連絡係の2名のみ</td>
+                    </tr>
+                    <tr>
+                        <td class="feature">定期的な会議</td>
+                        <td class="old-system">理事会を毎月、総会を毎年開催</td>
+                        <td class="new-system">原則、定期的な理事会・総会はなし</td>
+                    </tr>
+                    <tr>
+                        <td class="feature">会計監査</td>
+                        <td class="old-system">会計役による監査</td>
+                        <td class="new-system">学校が会計監査を実施</td>
+                    </tr>
+                </tbody>
+            </table>
+            
+            <p class="text-lg text-800 mt-10 text-center font-semibold">
+                ➡ 運営を徹底的にスリム化し、保護者の皆様の「義務」と「時間的負担」を撤廃します。
+            </p>
+        </div>
+
+        <!-- ============================================== -->
+        <!-- SLIDE 3: あおぞら会のメリット（3つの安心） -->
+        <!-- ============================================== -->
+        <div class="slide slide-3-assurance" id="slide-3">
+            <h1 class="text-4xl font-extrabold text-900 mb-6 text-center">
+                「あおぞら会」で得られる3つの大きな安心
+            </h1>
+            <p class="text-xl text-700 text-center mb-12">
+                — 誰もが安心して、無理なく子どもたちの応援ができる環境 —
+            </p>
+
+            <div class="header-bar">
+                <span>参加ハードルを劇的に下げるためのサポート体制</span>
+                <span>Slide 3 / 7</span>
+            </div>
+
+            <div class="grid grid-cols-3 gap-8 flex-grow items-center">
+                
+                <!-- カード 1: 自由 -->
+                <div class="assurance-card">
+                    <div class="card-icon">
+                        <svg class="w-10 h-10" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM7 8a1 1 0 011-1h4a1 1 0 110 2H8a1 1 0 01-1-1zm1 3a1 1 0 000 2h4a1 1 0 100-2H8z" clip-rule="evenodd"></path></svg>
+                    </div>
+                    <div class="card-title">① 参加の自由と経済的負担の撤廃</div>
+                    <p class="card-text">入会・退会は完全に自由で、年会費はゼロ。スポット参加も大歓迎。純粋な「応援したい気持ち」を大切にします。</p>
+                </div>
+
+                <!-- カード 2: 透明性 -->
+                <div class="assurance-card">
+                    <div class="card-icon">
+                        <svg class="w-10 h-10" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path d="M5 4a2 2 0 012-2h6a2 2 0 012 2v14l-5-2.5L5 18V4z"></path></svg>
+                    </div>
+                    <div class="card-title">② シンプルで透明性の高い運営</div>
+                    <p class="card-text">運営はわずか2名の役員。会計は学校が監査し、経費は発生の都度公開することで、ガラス張りな組織運営を実現します。</p>
+                </div>
+
+                <!-- カード 3: 安全 -->
+                <div class="assurance-card">
+                    <div class="card-icon">
+                        <svg class="w-10 h-10" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" d="M2.166 4.999h15.668a.834.834 0 01.834.834v10.666a.834.834 0 01-.834.834H2.166a.834.834 0 01-.834-.834V5.833a.834.834 0 01.834-.834zm1.667 3.334a.833.833 0 000 1.666h12.5a.833.833 0 000-1.666H3.833z" clip-rule="evenodd"></path><path d="M10 2.5a1 1 0 00-1 1v1a1 1 0 102 0v-1a1 1 0 00-1-1z"></path></svg>
+                    </div>
+                    <div class="card-title">③ 活動中の安全確保とサポート</div>
+                    <p class="card-text">PTA活動災害保障（保険）は継続。さらに、移行期間中は現役員がサポート役として運営を支えます。</p>
+                </div>
+
+            </div>
+        </div>
+
+
+        <!-- ============================================== -->
+        <!-- SLIDE 4: 新組織の主な活動内容 (旧 Slide 5) -->
+        <!-- ============================================== -->
+        <div class="slide slide-4-activity" id="slide-4">
+            <h1 class="text-4xl font-extrabold text-900 mb-6 text-center">
+                「あおぞら会」の主な活動内容
+            </h1>
+            <p class="text-xl text-700 text-center mb-8">
+                — すべてが「協力のお願い」です。興味のある活動にご参加ください —
+            </p>
+
+            <div class="header-bar">
+                <span>活動原則：「できる人が、できる時に、できることを」</span>
+                <span>Slide 4 / 7</span>
+            </div>
+
+            <div class="grid grid-cols-2 gap-8 flex-grow">
+                
+                <!-- 学校行事サポート -->
+                <div class="activity-card">
+                    <h2 class="text-2xl font-bold text-gray-800 mb-4 flex items-center">
+                        <svg class="w-6 h-6 mr-2 text-blue-500" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path d="M5 3a2 2 0 00-2 2v2a2 2 0 002 2h2a2 2 0 002-2V5a2 2 0 00-2-2H5zM11 3a2 2 0 00-2 2v2a2 2 0 002 2h2a2 2 0 002-2V5a2 2 0 00-2-2h-2zM5 11a2 2 0 00-2 2v2a2 2 0 002 2h2a2 2 0 002-2v-2a2 2 0 00-2-2H5zM11 11a2 2 0 00-2 2v2a2 2 0 002 2h2a2 2 0 002-2v-2a2 2 0 00-2-2h-2z"></path></svg>
+                        学校行事・イベントのサポート
+                    </h2>
+                    <ul class="activity-list list-none pl-0">
+                        <li>
+                            <svg class="w-5 h-5 list-icon" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-8.707l-3-3a1 1 0 00-1.414 1.414L10.586 9H7a1 1 0 100 2h3.586l-1.293 1.293a1 1 0 101.414 1.414l3-3a1 1 0 000-1.414z" clip-rule="evenodd"></path></svg>
+                            運動会での会場設営や準備・補助
+                        </li>
+                        <li>
+                            <svg class="w-5 h-5 list-icon" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-8.707l-3-3a1 1 0 00-1.414 1.414L10.586 9H7a1 1 0 100 2h3.586l-1.293 1.293a1 1 0 101.414 1.414l3-3a1 1 0 000-1.414z" clip-rule="evenodd"></path></svg>
+                            入学式、卒業式など式典への出席
+                        </li>
+                    </ul>
+
+                    <h2 class="text-2xl font-bold text-gray-800 mb-4 mt-8 flex items-center">
+                        <svg class="w-6 h-6 mr-2 text-yellow-500" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm3 3a1 1 0 011 1v1a1 1 0 11-2 0V6a1 1 0 011-1zm-6 0a1 1 0 011 1v1a1 1 0 11-2 0V6a1 1 0 011-1zm1 7a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1z"></path><path fill-rule="evenodd" d="M3.293 7.293a1 1 0 011.414 0L10 12.586l5.293-5.293a1 1 0 111.414 1.414l-6 6a1 1 0 01-1.414 0l-6-6a1 1 0 010-1.414z" clip-rule="evenodd"></path></svg>
+                        環境・地域連携
+                    </h2>
+                    <ul class="activity-list list-none pl-0">
+                        <li>
+                            <svg class="w-5 h-5 list-icon" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-8.707l-3-3a1 1 0 00-1.414 1.414L10.586 9H7a1 1 0 100 2h3.586l-1.293 1.293a1 1 0 101.414 1.414l3-3a1 1 0 000-1.414z" clip-rule="evenodd"></path></svg>
+                            学校環境整備活動（草刈りなど）
+                        </li>
+                        <li>
+                            <svg class="w-5 h-5 list-icon" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-8.707l-3-3a1 1 0 00-1.414 1.414L10.586 9H7a1 1 0 100 2h3.586l-1.293 1.293a1 1 0 101.414 1.414l3-3a1 1 0 000-1.414z" clip-rule="evenodd"></path></svg>
+                            地域のお祭り（あおぞらフェスタなど）の人的支援
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- 安全・見守り活動 -->
+                <div class="activity-card">
+                    <h2 class="text-2xl font-bold text-gray-800 mb-4 mt-auto flex items-center">
+                        <svg class="w-6 h-6 mr-2 text-red-500" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" d="M2.166 4.999h15.668a.834.834 0 01.834.834v10.666a.834.834 0 01-.834.834H2.166a.834.834 0 01-.834-.834V5.833a.834.834 0 01.834-.834zm1.667 3.334a.833.833 0 000 1.666h12.5a.833.833 0 000-1.666H3.833z" clip-rule="evenodd"></path></svg>
+                        児童の安全・見守り活動
+                    </h2>
+                    <ul class="activity-list list-none pl-0">
+                        <li>
+                            <svg class="w-5 h-5 list-icon" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-8.707l-3-3a1 1 0 00-1.414 1.414L10.586 9H7a1 1 0 100 2h3.586l-1.293 1.293a1 1 0 101.414 1.414l3-3a1 1 0 000-1.414z" clip-rule="evenodd"></path></svg>
+                            あいさつ運動への参加
+                        </li>
+                        <li>
+                            <svg class="w-5 h-5 list-icon" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-8.707l-3-3a1 1 0 00-1.414 1.414L10.586 9H7a1 1 0 100 2h3.586l-1.293 1.293a1 1 0 101.414 1.414l3-3a1 1 0 000-1.414z" clip-rule="evenodd"></path></svg>
+                            青色防犯パトロールへの搭乗
+                        </li>
+                        <li>
+                            <svg class="w-5 h-5 list-icon" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-8.707l-3-3a1 1 0 00-1.414 1.414L10.586 9H7a1 1 0 100 2h3.586l-1.293 1.293a1 1 0 101.414 1.414l3-3a1 1 0 000-1.414z" clip-rule="evenodd"></path></svg>
+                            登下校時の見守り活動
+                        </li>
+                    </ul>
+
+                    <p class="text-sm italic text-gray-500 mt-auto pt-4 border-t border-gray-200">
+                        ※ 人が集まらない活動は、本当に必要かを検討し、無理に継続しません。
+                    </p>
+                </div>
+                
+            </div>
+        </div>
+
+
+        <!-- ============================================== -->
+        <!-- SLIDE 5: ロードマップ (旧 Slide 4) -->
+        <!-- ============================================== -->
+        <div class="slide slide-5-map" id="slide-5">
+            <h1 class="text-4xl font-extrabold text-900 mb-6 text-center">
+                新体制への移行ロードマップ：正式発足までの道のり
+            </h1>
+            <p class="text-xl text-700 text-center mb-8">
+                — 約1年半の準備期間で「あおぞら会」へ段階的に移行します —
+            </p>
+
+            <div class="header-bar">
+                <span>準備と試行を重視した計画（2025年〜2027年）</span>
+                <span>Slide 5 / 7</span>
+            </div>
+
+            <!-- 4ステップに特化したタイムライン -->
+            <div class="roadmap-container flex flex-col items-center justify-center pt-6 pb-6 h-full">
+                
+                <div class="flex justify-between w-full max-w-4xl mb-4">
+                    <h2 class="phase-title bg-red-100 text-red-700">STEP 1: ご案内（準備）</h2>
+                    <h2 class="phase-title bg-amber-100 text-amber-700">STEP 2: トライアル開始</h2>
+                    <h2 class="phase-title bg-indigo-100 text-indigo-700">STEP 3: 最終決定</h2>
+                    <h2 class="phase-title bg-green-100 text-green-700">STEP 4: 正式スタート！</h2>
+                </div>
+
+                <!-- タイムライン視覚化 -->
+                <div class="relative w-full max-w-4xl mb-10">
+                    <div class="absolute bg-gray-300 h-1 rounded-full w-full top-1/2 transform -translate-y-1/2"></div>
+                    
+                    <!-- 1. ご案内 -->
+                    <div class="absolute w-1/4 top-1/2 transform -translate-y-1/2 flex flex-col items-center" style="left: 0%;">
+                        <div class="w-6 h-6 bg-red-500 rounded-full z-10 border-4 border-white"></div>
+                        <p class="mt-3 text-sm font-bold text-red-600">2025年10月</p>
+                    </div>
+
+                    <!-- 2. トライアル開始 -->
+                    <div class="absolute w-1/4 top-1/2 transform -translate-y-1/2 flex flex-col items-center" style="left: 33%;">
+                        <div class="w-6 h-6 bg-amber-500 rounded-full z-10 border-4 border-white"></div>
+                        <p class="mt-3 text-sm font-bold text-amber-600">2026年4月</p>
+                    </div>
+
+                    <!-- 3. 最終決定 -->
+                    <div class="absolute w-1/4 top-1/2 transform -translate-y-1/2 flex flex-col items-center" style="left: 66%;">
+                        <div class="w-6 h-6 bg-indigo-500 rounded-full z-10 border-4 border-white"></div>
+                        <p class="mt-3 text-sm font-bold text-indigo-600">2027年3月</p>
+                    </div>
+
+                    <!-- 4. 正式スタート -->
+                    <div class="absolute w-1/4 top-1/2 transform -translate-y-1/2 flex flex-col items-center" style="left: 100%; transform: translate(-100%, -50%);">
+                        <div class="w-6 h-6 bg-green-500 rounded-full z-10 border-4 border-white"></div>
+                        <p class="mt-3 text-sm font-bold text-green-600">2027年4月</p>
+                    </div>
+                </div>
+
+                <!-- 詳細説明 -->
+                <div class="grid grid-cols-2 gap-4 w-full max-w-6xl mt-16 text-sm">
+                    <div class="roadmap-detail p-4 bg-red-50 border-l-4 border-red-500 rounded-lg shadow">
+                        <h3 class="font-bold text-red-700 mb-1">① ご案内（2025年10月）</h3>
+                        <p class="text-gray-700 text-xs">保護者の皆様へ、新体制の方針と新しい規約案をご案内します。</p>
+                    </div>
+                    <div class="roadmap-detail p-4 bg-amber-50 border-l-4 border-amber-500 rounded-lg shadow">
+                        <h3 class="font-bold text-amber-700 mb-1">② トライアル開始（2026年4月）</h3>
+                        <p class="text-gray-700 text-xs">新しい規約を想定した形での活動を、試験的にスタートさせます。</p>
+                    </div>
+                    <div class="roadmap-detail p-4 bg-indigo-50 border-l-4 border-indigo-500 rounded-lg shadow">
+                        <h3 class="font-bold text-indigo-700 mb-1">③ 最終決定（2027年3月）</h3>
+                        <p class="text-gray-700 text-xs">臨時PTA総会にて、新しい規約を施行するための最終決議を行います。</p>
+                    </div>
+                    <div class="roadmap-detail p-4 bg-green-50 border-l-4 border-green-500 rounded-lg shadow">
+                        <h3 class="font-bold text-green-700 mb-1">④ 正式スタート！（2027年4月）</h3>
+                        <p class="text-gray-700 text-xs">PTAボランティア団体「あおぞら会」が、いよいよ正式に発足します。</p>
+                    </div>
+                </div>
+            </div>
+
+            <p class="text-lg text-800 text-center font-semibold border-t pt-4">
+                ※ 移行期間中は、経験豊富な現PTA役員がサポート役を務めます。
+            </p>
+        </div>
+
+
+        <!-- ============================================== -->
+        <!-- SLIDE 6: 想定される課題と対応策 (旧 Slide 5) -->
+        <!-- ============================================== -->
+        <div class="slide slide-6-qna" id="slide-6">
+            <h1 class="text-4xl font-extrabold text-900 mb-6 text-center">
+                想定される課題と対応策：不安を安心に変える原則
+            </h1>
+            <p class="text-xl text-700 text-center mb-8">
+                — 改革の懸念点を事前に明確化し、持続可能な運営体制を担保します —
+            </p>
+
+            <div class="header-bar">
+                <span>課題はデータと原則に基づき柔軟に対応します</span>
+                <span>Slide 6 / 7</span>
+            </div>
+
+            <div class="grid grid-cols-2 gap-4 flex-grow"> <!-- ギャップを小さく -->
+                
+                <!-- 課題 1: ボランティア不足 -->
+                <div class="qna-card">
+                    <div class="question">
+                        <div class="icon-box">Q1</div>
+                        活動に必要な人員が、都度の募集で集まるのか？
+                    </div>
+                    <div class="answer">
+                        <p>
+                            【対応原則：需要駆動】 ボランティア不足は失敗ではなく、貴重なデータと見なします。その活動の必要性を問い直し、無理に維持せず、縮小や廃止も視野に入れた見直しを柔軟に行います。
+                        </p>
+                    </div>
+                </div>
+
+                <!-- 課題 2: 役員のなり手不在 -->
+                <div class="qna-card">
+                    <div class="question">
+                        <div class="icon-box">Q2</div>
+                        代表・連絡係（2名のみ）の立候補者がいなかった場合、組織は機能するのか？
+                    </div>
+                    <div class="answer">
+                        <p>
+                            【対応原則：会員主権】 会は会員の意思によって成り立ちます。なり手が不在の場合、会のあり方そのものを会員全員で再検討します。ただし、2030年までは役員が内定しており、当面の運営は担保されています。
+                        </p>
+                    </div>
+                </div>
+
+                <!-- 課題 3: 旧体制への回帰圧力 -->
+                <div class="qna-card">
+                    <div class="question">
+                        <div class="icon-box">Q3</div>
+                        もし会員の過半数が、従来のPTA運営に戻したいと希望した場合は？
+                    </div>
+                    <div class="answer">
+                        <p>
+                            【対応原則：民主的意思決定】 本会は民主的な運営を原則とします。会員の総意（過半数の賛同）があれば尊重します。会則を策定し直し、複数の理事に立候補があれば実現可能です。
+                        </p>
+                    </div>
+                </div>
+
+                <!-- 課題 4: 行政区役員の負担増 -->
+                <div class="qna-card">
+                    <div class="question">
+                        <div class="icon-box">Q4</div>
+                        PTAの部会がなくなることで、行政区役員の負担が増えるのではないか？
+                    </div>
+                    <div class="answer">
+                        <p>
+                            【対応原則：協力による負担軽減】 むしろ負担は減る見込みです。定例の役員会への出席や部長選出の責務がなくなり、ご協力いただくのは、ボランティア募集の案内共有など、最小限の協力に留まります。
+                        </p>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+
+        <!-- ============================================== -->
+        <!-- SLIDE 7: 結論と未来 (旧 Slide 6) -->
+        <!-- ============================================== -->
+        <div class="slide slide-7" id="slide-7" style="justify-content: space-around; align-items: center; text-align: center;">
+            
+            <div class="header-bar w-full">
+                <span>最終目的：持続可能なコミュニティ支援システムの構築</span>
+                <span>Slide 7 / 7</span>
+            </div>
+
+            <h1 class="main-message text-900">
+                PTAから「あおぞら会」へ<br>
+                子どもたちの未来を支える新しい社会契約
+            </h1>
+
+            <div class="slogan-box">
+                できる人が、できる時に、できることを
+            </div>
+
+            <div class="conclusion-points flex justify-around w-full max-w-lg">
+                <div class="point-item flex flex-col items-center w-1/3">
+                    <div class="point-icon">
+                        <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354l-7.78 7.78a1 1 0 00-.284.582v5.664a1 1 0 001 1h13.9a1 1 0 001-1v-5.664a1 1 0 00-.284-.582l-7.78-7.78zM12 4.354V10"></path></svg>
+                    </div>
+                    <p class="point-text">強制からの脱却</p>
+                </div>
+                
+                <div class="point-item flex flex-col items-center w-1/3">
+                    <div class="point-icon">
+                        <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.277a2 2 0 010 2.834L15.83 17.65A4 4 0 0113.14 19H5a2 2 0 01-2-2v-5.834a2 2 0 01.586-1.414l7.07-7.07a2 2 0 012.828 0l2.585 2.585z"></path></svg>
+                    </div>
+                    <p class="point-text">自発的な参加を奨励</p>
+                </div>
+                
+                <div class="point-item flex flex-col items-center w-1/3">
+                    <div class="point-icon">
+                        <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v-1a3 3 0 003-3V7a3 3 0 00-3-3H4V3a1 1 0 110-2h16a1 1 0 110 2h-1v1h-1a3 3 0 00-3 3v5a3 3 0 003 3v1m-4-4l-4 4-4-4"></path></svg>
+                    </div>
+                    <p class="point-text">長期的な持続可能性</p>
+                </div>
+            </div>
+
+            <p class="text-xl font-semibold text-700 mt-10">
+                私たちは、子どもたちの未来のために、この新しい物語を皆さんと共に紡いでいきます。
+            </p>
+        </div>
+
+    </div>
+
+    <script>
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide');
+        const totalSlides = slides.length;
+        const prevButton = document.getElementById('prevButton');
+        const nextButton = document.getElementById('nextButton');
+
+        function updateSlide() {
+            slides.forEach((slide, index) => {
+                slide.classList.remove('active');
+                slide.style.display = 'none';
+                if (index === currentSlide) {
+                    slide.classList.add('active');
+                    slide.style.display = 'flex';
+                }
+            });
+
+            // ナビゲーションボタンの制御
+            prevButton.disabled = currentSlide === 0;
+            prevButton.style.opacity = currentSlide === 0 ? 0.4 : 1;
+            nextButton.disabled = currentSlide === totalSlides - 1;
+            nextButton.style.opacity = currentSlide === totalSlides - 1 ? 0.4 : 1;
+        }
+
+        function changeSlide(direction) {
+            let newSlide = currentSlide + direction;
+            if (newSlide >= 0 && newSlide < totalSlides) {
+                currentSlide = newSlide;
+                updateSlide();
+            }
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' || e.key === ' ') {
+                changeSlide(1);
+            } else if (e.key === 'ArrowLeft') {
+                changeSlide(-1);
+            }
+        });
+        
+        // 初期化
+        updateSlide();
+
+
+        // Gemini API用の定数 (Slide 4で利用)
+        const API_KEY = ""; 
+        const API_URL = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-05-20:generateContent";
+
+        // Exponential Backoff 実装 (Slide 4で利用)
+        async function fetchWithRetry(url, options, maxRetries = 5) {
+            for (let i = 0; i < maxRetries; i++) {
+                try {
+                    const response = await fetch(url + `?key=${API_KEY}`, options);
+                    if (response.ok) {
+                        return response;
+                    } else if (response.status === 429 && i < maxRetries - 1) {
+                        const delay = Math.pow(2, i) * 1000 + Math.random() * 1000;
+                        console.warn(`Rate limit exceeded. Retrying in ${delay / 1000}s...`);
+                        await new Promise(resolve => setTimeout(resolve, delay));
+                    } else {
+                        throw new Error(`API request failed with status: ${response.status}`);
+                    }
+                } catch (error) {
+                    console.error(`Fetch attempt ${i + 1} failed:`, error);
+                    if (i === maxRetries - 1) throw error;
+                    const delay = Math.pow(2, i) * 1000 + Math.random() * 1000;
+                    console.warn(`Connection failed. Retrying in ${delay / 1000}s...`);
+                    await new Promise(resolve => setTimeout(resolve, delay));
+                }
+            }
+        }
+
+        // Slide 4のAI機能 (現在は削除されているが、コードは残しておく)
+        window.generateDraft = async function() {
+            const outputDiv = document.getElementById('draftOutput');
+            if (outputDiv) {
+                outputDiv.innerHTML = '<p class="text-red-500">この機能は、スライドのレイアウト変更に伴い削除されました。</p>';
+            }
+        }
+
+    </script>
+</body>
+</html>
